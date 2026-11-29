@@ -72,7 +72,7 @@ function AirDetails({ air, unavailable }) {
 
   return <footer className={styles.airDetails}>
     <small className={styles.caption}>{unavailable ? '대기질 연결 실패' : timestamp ? timestamp + ' 관측' : '서울시 관측'}</small>
-    <div className={styles.caption}>예보 Open-Meteo · 대기질 서울시 · 꽃가루 기상청</div>
+    <div className={styles.caption}>예보 기상청 · 대기질 서울시 · 꽃가루 기상청</div>
   </footer>
 }
 
@@ -219,6 +219,7 @@ export default function TabletWeather({ onSwitch }) {
   const data = now && regionForecast?.days[0]?.date === seoulDate(now) ? regionForecast : null
   const firstDate = data?.days[0]?.date
   const activeDate = data?.days.some(day => day.date === selectedDate) ? selectedDate : firstDate
+  const selectedDay = data?.days.find(day => day.date === activeDate)
   const title = activeDate && activeDate !== firstDate
     ? dateFormat.format(new Date(activeDate + 'T12:00:00+09:00')) + ' 날씨'
     : '오늘 날씨'
@@ -243,7 +244,17 @@ export default function TabletWeather({ onSwitch }) {
               <option>도봉구</option><option>서대문구</option>
             </select>
           </div>
-          <HourlyForecast hours={data?.hours} date={activeDate} unavailable={forecastUnavailable} />
+          {selectedDay?.hourly === false ? <>
+            <div className={styles.week}>
+              {selectedDay.periods.map(period => <div className={styles.tile} key={period.label}>
+                <strong>{period.label}</strong>
+                <span>{period.condition ?? '–'}</span>
+                <span>강수확률 {round(period.probability, '%')}</span>
+              </div>)}
+            </div>
+            <small className={styles.caption}>중기예보는 오전·오후 단위로 제공됩니다.</small>
+          </> : <HourlyForecast hours={data?.hours} date={activeDate} unavailable={forecastUnavailable} />}
+          {data?.notice && <small className={styles.caption} role="status">{data.notice}</small>}
         </section>
         <section className={styles.panel}>
           <div className={styles.heading}><h2>일주일 날씨</h2></div>
