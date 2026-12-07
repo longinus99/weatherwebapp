@@ -114,7 +114,7 @@ function HourlyForecast({ hours, date, unavailable }) {
   </>
 }
 
-export default function TabletWeather({ onSwitch }) {
+export default function TabletWeather() {
   const screenRef = useRef(null)
   const [fullscreen, setFullscreen] = useState(false)
   const [fullscreenError, setFullscreenError] = useState(false)
@@ -230,7 +230,6 @@ export default function TabletWeather({ onSwitch }) {
       <div className={styles.displayControls}>
         <div>
           <button type="button" onClick={toggleFullscreen}>{fullscreen ? '전체화면 종료' : '전체화면'}</button>
-          <button type="button" onClick={onSwitch}>기본 모드</button>
         </div>
         {fullscreenError && <small role="status">이 브라우저에서 전체화면을 열 수 없어요.</small>}
       </div>
